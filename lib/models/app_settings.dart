@@ -7,6 +7,7 @@ class AppSettings {
   final bool autoSaveDrafts;
   final String defaultFontFamily;
   final double defaultFontSize;
+  final String themeMode; // 'system', 'light', 'dark'
 
   AppSettings({
     this.id = 1,
@@ -17,6 +18,7 @@ class AppSettings {
     this.autoSaveDrafts = true,
     this.defaultFontFamily = 'Cairo',
     this.defaultFontSize = 14.0,
+    this.themeMode = 'system',
   });
 
   Map<String, dynamic> toMap() {
@@ -29,6 +31,7 @@ class AppSettings {
       'autoSaveDrafts': autoSaveDrafts ? 1 : 0,
       'defaultFontFamily': defaultFontFamily,
       'defaultFontSize': defaultFontSize,
+      'themeMode': themeMode,
     };
   }
 
@@ -42,6 +45,7 @@ class AppSettings {
       autoSaveDrafts: (map['autoSaveDrafts'] ?? 1) == 1,
       defaultFontFamily: map['defaultFontFamily'] ?? 'Cairo',
       defaultFontSize: (map['defaultFontSize'] as num?)?.toDouble() ?? 14.0,
+      themeMode: map['themeMode'] ?? 'system',
     );
   }
 
@@ -54,6 +58,7 @@ class AppSettings {
     bool? autoSaveDrafts,
     String? defaultFontFamily,
     double? defaultFontSize,
+    String? themeMode,
   }) {
     return AppSettings(
       id: id ?? this.id,
@@ -64,6 +69,7 @@ class AppSettings {
       autoSaveDrafts: autoSaveDrafts ?? this.autoSaveDrafts,
       defaultFontFamily: defaultFontFamily ?? this.defaultFontFamily,
       defaultFontSize: defaultFontSize ?? this.defaultFontSize,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 }

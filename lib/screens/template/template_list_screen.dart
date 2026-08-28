@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/template_provider.dart';
 import '../../models/letter_template.dart';
 import '../../core/constants/app_colors.dart';
+import '../../widgets/app_drawer.dart';
 import 'template_editor_screen.dart';
 
 class TemplateListScreen extends StatelessWidget {
@@ -16,6 +17,7 @@ class TemplateListScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('إدارة القوالب'),
       ),
+      drawer: const AppDrawer(currentRoute: 'templates'),
       body: templateProvider.isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView.separated(

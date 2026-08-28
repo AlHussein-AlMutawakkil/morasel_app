@@ -29,6 +29,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
   late TextEditingController _docNumberCtrl;
   late TextEditingController _docDateCtrl;
   late TextEditingController _hijriDateCtrl;
+  late TextEditingController _senderCtrl;
   late TextEditingController _recipientCtrl;
   late TextEditingController _subjectCtrl;
   late TextEditingController _bodyCtrl;
@@ -49,9 +50,15 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
 
     final nowStr = DateFormat('yyyy/MM/dd').format(DateTime.now());
 
+    final orgProv = Provider.of<OrgProfileProvider>(context, listen: false);
+    final defaultSender = orgProv.profile.deptName.isNotEmpty
+        ? orgProv.profile.deptName
+        : orgProv.profile.orgName;
+
     _docNumberCtrl = TextEditingController(text: doc?.documentNumber ?? '');
     _docDateCtrl = TextEditingController(text: doc?.documentDate ?? nowStr);
     _hijriDateCtrl = TextEditingController(text: doc?.hijriDate ?? '');
+    _senderCtrl = TextEditingController(text: doc?.sender ?? defaultSender);
     _recipientCtrl = TextEditingController(text: doc?.recipient ?? '');
     _subjectCtrl = TextEditingController(text: doc?.subject ?? '');
     _bodyCtrl = TextEditingController(text: doc?.body ?? '');
@@ -76,6 +83,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
     _docNumberCtrl.dispose();
     _docDateCtrl.dispose();
     _hijriDateCtrl.dispose();
+    _senderCtrl.dispose();
     _recipientCtrl.dispose();
     _subjectCtrl.dispose();
     _bodyCtrl.dispose();
@@ -92,7 +100,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
       documentDate: _docDateCtrl.text.trim(),
       hijriDate: _hijriDateCtrl.text.trim(),
       recipient: _recipientCtrl.text.trim(),
-      sender: '',
+      sender: _senderCtrl.text.trim(),
       subject: _subjectCtrl.text.trim(),
       body: _bodyCtrl.text.trim(),
       priority: _priority,
@@ -162,6 +170,9 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isMemo = widget.template.type == 'مذكرة إدارية' ||
+        widget.template.name.contains('مذكرة');
+
     return Scaffold(
       appBar: AppBar(
         title: Text('تحرير ${widget.template.name}'),
@@ -269,17 +280,29 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
 
               const SizedBox(height: 16),
 
-              // Subject & Recipient Card
+              // Subject & Sender/Recipient Card
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
+                      if (isMemo) ...[
+                        TextFormField(
+                          controller: _senderCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'الجهة المراسِلة (من)',
+                            prefixIcon: Icon(Icons.badge_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       TextFormField(
                         controller: _recipientCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'الجهة المرسل إليها (إلى الأخ / ... المحترم)',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: isMemo
+                              ? 'الجهة المرسَل إليها (إلى)'
+                              : 'الجهة المرسل إليها (إلى الأخ / ... المحترم)',
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                       ),
                       const SizedBox(height: 12),

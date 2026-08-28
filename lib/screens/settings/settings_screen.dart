@@ -7,6 +7,7 @@ import '../../providers/document_provider.dart';
 import '../../providers/template_provider.dart';
 import '../../services/backup_service.dart';
 import '../../core/constants/app_colors.dart';
+import '../../widgets/app_drawer.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -116,15 +117,78 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final settingsProv = Provider.of<SettingsProvider>(context);
     final settings = settingsProv.settings;
 
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('الإعدادات والنسخ الاحتياطي'),
       ),
+      drawer: const AppDrawer(currentRoute: 'settings'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Theme Mode Card
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Theme.of(context).brightness == Brightness.dark
+                              ? Icons.dark_mode
+                              : Icons.light_mode,
+                          color: primaryColor,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'مظهر التطبيق (النهاري / الليلي)',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: primaryColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment<String>(
+                            value: 'light',
+                            label: Text('نهاري'),
+                            icon: Icon(Icons.wb_sunny_outlined),
+                          ),
+                          ButtonSegment<String>(
+                            value: 'dark',
+                            label: Text('ليلي'),
+                            icon: Icon(Icons.dark_mode_outlined),
+                          ),
+                          ButtonSegment<String>(
+                            value: 'system',
+                            label: Text('تلقائي'),
+                            icon: Icon(Icons.settings_suggest_outlined),
+                          ),
+                        ],
+                        selected: {settings.themeMode},
+                        onSelectionChanged: (newSelection) {
+                          final updated = settings.copyWith(themeMode: newSelection.first);
+                          settingsProv.updateSettings(updated);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
             // Numbering & Sequence Card
             Card(
               child: Padding(
@@ -132,12 +196,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'إعدادات ترقيم المراسلات',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: primaryColor,
                       ),
                     ),
                     const SizedBox(height: 12),

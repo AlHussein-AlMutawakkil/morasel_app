@@ -5,6 +5,7 @@ import '../../providers/template_provider.dart';
 import '../../providers/org_profile_provider.dart';
 import '../../models/letter_document.dart';
 import '../../core/constants/app_colors.dart';
+import '../../widgets/app_drawer.dart';
 import '../document/letter_editor_screen.dart';
 import '../document/letter_preview_screen.dart';
 
@@ -28,16 +29,19 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   Widget build(BuildContext context) {
     final docProvider = Provider.of<DocumentProvider>(context);
 
+    final surfaceColor = Theme.of(context).colorScheme.surface;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('أرشيف المراسلات'),
       ),
+      drawer: const AppDrawer(currentRoute: 'archive'),
       body: Column(
         children: [
           // Search & Filter Header
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: surfaceColor,
             child: Column(
               children: [
                 TextField(
@@ -64,13 +68,13 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _buildFilterChip(docProvider, '', 'جميع المراسلات'),
+                      _buildFilterChip(context, docProvider, '', 'جميع المراسلات'),
                       const SizedBox(width: 8),
-                      _buildFilterChip(docProvider, 'saved', 'محفوظة'),
+                      _buildFilterChip(context, docProvider, 'saved', 'محفوظة'),
                       const SizedBox(width: 8),
-                      _buildFilterChip(docProvider, 'draft', 'مسودات'),
+                      _buildFilterChip(context, docProvider, 'draft', 'مسودات'),
                       const SizedBox(width: 8),
-                      _buildFilterChip(docProvider, 'pdfGenerated', 'تصدير PDF'),
+                      _buildFilterChip(context, docProvider, 'pdfGenerated', 'تصدير PDF'),
                     ],
                   ),
                 ),
@@ -106,14 +110,17 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     );
   }
 
-  Widget _buildFilterChip(DocumentProvider provider, String status, String label) {
+  Widget _buildFilterChip(
+      BuildContext context, DocumentProvider provider, String status, String label) {
     final isSelected = provider.statusFilter == status;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.primary,
+      selectedColor: primaryColor,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
       onSelected: (selected) {

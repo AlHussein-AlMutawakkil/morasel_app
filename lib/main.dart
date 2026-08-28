@@ -26,21 +26,41 @@ class MurasilApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TemplateProvider()),
         ChangeNotifierProvider(create: (_) => DocumentProvider()),
       ],
-      child: MaterialApp(
-        title: 'المراسل الإداري',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        locale: const Locale('ar', 'SA'),
-        supportedLocales: const [
-          Locale('ar', 'SA'),
-          Locale('en', 'US'),
-        ],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: const HomeScreen(),
+      child: Consumer<SettingsProvider>(
+        builder: (context, settingsProv, child) {
+          ThemeMode mode;
+          switch (settingsProv.settings.themeMode) {
+            case 'light':
+              mode = ThemeMode.light;
+              break;
+            case 'dark':
+              mode = ThemeMode.dark;
+              break;
+            case 'system':
+            default:
+              mode = ThemeMode.system;
+              break;
+          }
+
+          return MaterialApp(
+            title: 'المراسل الإداري',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: mode,
+            locale: const Locale('ar', 'SA'),
+            supportedLocales: const [
+              Locale('ar', 'SA'),
+              Locale('en', 'US'),
+            ],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: const HomeScreen(),
+          );
+        },
       ),
     );
   }

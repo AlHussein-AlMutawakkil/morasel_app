@@ -25,11 +25,19 @@ class DBHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, AppConstants.dbName);
 
-    return await openDatabase(
+    final db = await openDatabase(
       path,
       version: AppConstants.dbVersion,
       onCreate: _onCreate,
     );
+
+    try {
+      await db.execute('ALTER TABLE app_settings ADD COLUMN themeMode TEXT DEFAULT "system"');
+    } catch (_) {
+      // Column already exists
+    }
+
+    return db;
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -113,7 +121,8 @@ class DBHelper {
         enableHijriDate INTEGER,
         autoSaveDrafts INTEGER,
         defaultFontFamily TEXT,
-        defaultFontSize REAL
+        defaultFontSize REAL,
+        themeMode TEXT
       )
     ''');
 

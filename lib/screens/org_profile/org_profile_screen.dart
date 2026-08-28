@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import '../../providers/org_profile_provider.dart';
 import '../../models/signature_info.dart';
 import '../../core/constants/app_colors.dart';
+import '../../widgets/app_drawer.dart';
 
 class OrgProfileScreen extends StatefulWidget {
   const OrgProfileScreen({super.key});
@@ -146,6 +147,7 @@ class _OrgProfileScreenState extends State<OrgProfileScreen> {
           ),
         ],
       ),
+      drawer: const AppDrawer(currentRoute: 'org_profile'),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
